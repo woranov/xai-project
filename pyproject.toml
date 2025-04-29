@@ -7,7 +7,9 @@ authors = [
     { name = "woranov", email = "wor4nov@gmail.com" }
 ]
 requires-python = ">=3.13"
-dependencies = []
+dependencies = [
+    "rdflib>=7.1.4",
+]
 
 [project.scripts]
 xai-project = "xai_project:main"
