@@ -23,6 +23,8 @@ def download_dgl_dataset(name: str, dest_dir: Path = DATA_DIR) -> Path:
     if out_dir.exists():
         return out_dir
 
+    out_dir.mkdir(parents=True, exist_ok=True)
+
     saved_path, _ = urllib.request.urlretrieve(
         f"https://data.dgl.ai/dataset/rdf/{name}.zip", filename=DATA_DIR / f"{name}.zip"
     )
