@@ -1,2 +1,3 @@
-def main() -> None:
-    print("Hello from xai-project!")
+from pathlib import Path
+
+BASE_DIR = Path(__file__).parent.parent.parent
