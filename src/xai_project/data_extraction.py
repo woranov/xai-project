@@ -272,3 +272,26 @@ def get_full_person_df(aifb_dataset: AifbDataset) -> pd.DataFrame:
     df_full["affiliation"] = df_full["affiliation"].apply(lambda x: x[0] if x else None)
 
     return df_full
+
+
+def merge_project_and_work_orgs(df: pd.DataFrame) -> pd.DataFrame:
+    """
+    Merge research groups and financing organizations names from person's
+    projects and publications.
+
+    Args:
+        df (pd.DataFrame): Merged person dataframe (`get_full_person_df`).
+
+    Returns:
+        pd.DataFrame: DataFrame with merged names.
+    """
+
+    df = df.copy()
+    df["financedByName"] = (
+        df["financedByName_worksAtProject"] + df["financedByName_publication"]
+    )
+    df["carriedOutByName"] = (
+        df["carriedOutByName_worksAtProject"] + df["carriedOutByName_publication"]
+    )
+
+    return df
