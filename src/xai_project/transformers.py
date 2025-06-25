@@ -1,3 +1,4 @@
+import itertools
 from collections.abc import Callable, Sequence
 from typing import Any, Self
 
@@ -47,11 +48,7 @@ class CombineColumnsTranformer(BaseEstimator, TransformerMixin):
         feats = list(input_features) if input_features is not None else self._df_cols
 
         return np.asarray(
-            [
-                feat
-                for feat in feats
-                if (not self.drop or feat not in self.columns)
-            ]
+            [feat for feat in feats if (not self.drop or feat not in self.columns)]
             + [self.out_name]
         )
 
@@ -60,8 +57,13 @@ class CombineColumnsTranformer(BaseEstimator, TransformerMixin):
 
 
 class DescribeListColumnsTransformer(BaseEstimator, TransformerMixin):
-    def __init__(self,  fillna: float = 0.0):
+    def __init__(
+        self,
+        fillna: float = 0.0,
+        methods: Sequence[Callable[[list], Any]] = (np.mean, np.std, len),
+    ):
         self.fillna = fillna
+        self.methods = methods
         self._df_cols = None
         self._fitted = False
 
@@ -72,15 +74,15 @@ class DescribeListColumnsTransformer(BaseEstimator, TransformerMixin):
 
     def transform(self, X: pd.DataFrame) -> pd.DataFrame:
         check_is_fitted(self)
+        assert self._df_cols is not None
 
         data = {}
 
-        for col in X.columns:
-            data[f"{col}_mean"] = X[col].apply(
-                lambda x: np.mean(x) if isinstance(x, list) and x else self.fillna
-            )
-            data[f"{col}_std"] = X[col].apply(
-                lambda x: np.std(x) if isinstance(x, list) and x else self.fillna
+        for col, method in itertools.product(self._df_cols, self.methods):
+            meth_name = method.__name__
+            data[f"{col}_{meth_name}"] = X[col].apply(
+                lambda x, m: m(x) if isinstance(x, list) and x else self.fillna,
+                m=method,
             )
 
         return pd.DataFrame(data, index=X.index)
@@ -92,13 +94,14 @@ class DescribeListColumnsTransformer(BaseEstimator, TransformerMixin):
         assert self._df_cols is not None
 
         return np.asarray(
-            [f"{col}_mean" for col in self._df_cols] +
-            [f"{col}_std" for col in self._df_cols]
+            [
+                f"{col}_{method.__name__}"
+                for col, method in itertools.product(self._df_cols, self.methods)
+            ]
         )
 
     def __sklearn_is_fitted__(self) -> bool:
         return self._fitted
-        
 
 
 class MultiHotEncoder(BaseEstimator, TransformerMixin):
