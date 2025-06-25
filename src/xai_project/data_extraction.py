@@ -3,7 +3,11 @@ import itertools
 import pandas as pd
 
 from xai_project.dataset import AifbDataset
-from xai_project.utils import flatten_columns, graph_to_dataframe
+from xai_project.utils import (
+    extract_label_from_uri,
+    flatten_columns,
+    graph_to_dataframe,
+)
 
 
 def get_persons_df(aifb_dataset: AifbDataset) -> pd.DataFrame:
@@ -267,7 +271,9 @@ def get_full_person_df(aifb_dataset: AifbDataset) -> pd.DataFrame:
     df_full = df_exploded.groupby("subject", dropna=False).agg(maybe_concat_lists)
 
     # only care for unique subject type
-    df_full["type"] = df_full["type"].apply(lambda x: list(set(x)))
+    df_full["type"] = df_full["type"].apply(
+        lambda x: list(set(map(extract_label_from_uri, x)))
+    )
     # de-aggregate affiliation label
     df_full["affiliation"] = df_full["affiliation"].apply(lambda x: x[0] if x else None)
 
