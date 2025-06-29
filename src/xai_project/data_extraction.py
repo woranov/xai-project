@@ -285,6 +285,8 @@ def merge_project_and_work_orgs(df: pd.DataFrame) -> pd.DataFrame:
     Merge research groups and financing organizations names from person's
     projects and publications.
 
+    (Not used)
+
     Args:
         df (pd.DataFrame): Merged person dataframe (`get_full_person_df`).
 

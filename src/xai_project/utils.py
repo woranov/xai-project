@@ -27,6 +27,7 @@ def extract_label_from_uri(uri: str) -> str:
 def try_fix_encoding(
     s: str, to_try: Iterable[str] = ("cp1252", "latin-1", "utf-8")
 ) -> str:
+    # this still fails for some values
     for encoding in to_try:
         try:
             return s.encode(encoding).decode("utf-8")

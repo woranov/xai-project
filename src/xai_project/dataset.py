@@ -18,6 +18,16 @@ class AifbDataset(NamedTuple):
 
 
 def download_dgl_dataset(name: str, dest_dir: Path = DATA_DIR) -> Path:
+    """
+    Downloads an rdf dataset from dgl.ai. 
+
+    Args:
+        name (str): Name of the dataset to download.
+        dest_dir (Path): Directory to save the dataset.
+    Returns:
+        Path: Path to the downloaded dataset.
+    """
+
     out_dir = dest_dir / name
 
     if out_dir.exists():
@@ -36,6 +46,15 @@ def download_dgl_dataset(name: str, dest_dir: Path = DATA_DIR) -> Path:
 
 
 def get_aifb_dataset(data_dir: Path = DATA_DIR) -> AifbDataset:
+    """
+    Retrieves the AIFB dataset. Will automatically download if not cached.
+
+    Args:
+        data_dir (Path): Directory to save the dataset.
+    Returns:
+        AifbDataset: The AIFB dataset.
+    """
+
     dataset_dir = download_dgl_dataset("aifb-hetero", dest_dir=data_dir)
 
     graph = rdflib.Graph()

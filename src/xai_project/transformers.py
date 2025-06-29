@@ -14,7 +14,18 @@ from sklearn.utils.validation import check_is_fitted
 
 
 class CombineColumnsTranformer(BaseEstimator, TransformerMixin):
+    """
+    Combines multiple columns of lists into a single column of lists.
+    """
+
     def __init__(self, columns: list[str], out_name: str, drop: bool = True):
+        """
+        Args:
+            columns (list[str]): List of column names to combine.
+            out_name (str): Name of the output column.
+            drop (bool): Whether to drop the original columns during transformation.
+        """
+
         self.columns = columns
         self.out_name = out_name
         self.drop = drop
@@ -60,11 +71,23 @@ class CombineColumnsTranformer(BaseEstimator, TransformerMixin):
 
 
 class DescribeListColumnsTransformer(BaseEstimator, TransformerMixin):
+    """
+    Encode list columns via aggregation methods.
+    """
+
     def __init__(
         self,
-        fillna: float = 0.0,
         methods: Sequence[Callable[[list], Any]] = (np.mean, np.std, len),
+        fillna: float = 0.0,
     ):
+        """
+        Args:
+            methods (Sequence[Callable[[list], Any]]):
+              List of aggregation functions to apply. Output column names will be
+              calculated like `{col_name}_{method.__name__}`.
+            fillna (float): Value to use for missing data.
+        """
+
         self.fillna = fillna
         self.methods = methods
         self._df_cols = None
@@ -116,10 +139,10 @@ join_list_of_strs = FunctionTransformer(
 )
 
 
-def _encode_list_of_str_with_most_common(x: pd.Series) -> pd.Series:
-    return x.map(
-        lambda y: str(pd.Series(y).value_counts().iloc[0])
-        if isinstance(y, list) and y
+def _encode_list_of_str_with_most_common(col: pd.Series) -> pd.Series:
+    return col.map(
+        lambda lst: str(pd.Series(lst).value_counts().iloc[0])
+        if isinstance(lst, list) and lst
         else "MISSING"
     )
 
@@ -133,6 +156,7 @@ _lemmatizer = WordNetLemmatizer()
 
 
 def _tokenize(text):
+    # match tf-idf tokenizer
     return re.findall(r"\b\w\w+\b", text.casefold())
 
 
