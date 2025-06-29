@@ -21,6 +21,7 @@ dependencies = [
     "statsmodels>=0.14.4",
     "graphviz>=0.21",
     "xgboost>=3.0.2",
+    "nltk>=3.9.1",
 ]
 
 [tool.ruff.lint]

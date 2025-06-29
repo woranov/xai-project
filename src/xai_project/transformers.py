@@ -1,11 +1,14 @@
 import itertools
+import re
 from collections.abc import Callable, Sequence
 from typing import Any, Self
 
 import numpy as np
 import numpy.typing as npt
 import pandas as pd
+from nltk import WordNetLemmatizer
 from sklearn.base import BaseEstimator, TransformerMixin
+from sklearn.pipeline import FunctionTransformer
 from sklearn.preprocessing import MultiLabelBinarizer
 from sklearn.utils.validation import check_is_fitted
 
@@ -102,6 +105,45 @@ class DescribeListColumnsTransformer(BaseEstimator, TransformerMixin):
 
     def __sklearn_is_fitted__(self) -> bool:
         return self._fitted
+
+
+def _join_list_of_strs(x: pd.Series) -> np.ndarray:
+    return x.map(" ".join).values.flatten()  # type: ignore
+
+
+join_list_of_strs = FunctionTransformer(
+    _join_list_of_strs, feature_names_out="one-to-one"
+)
+
+
+def _encode_list_of_str_with_most_common(x: pd.Series) -> pd.Series:
+    return x.map(
+        lambda y: str(pd.Series(y).value_counts().iloc[0])
+        if isinstance(y, list) and y
+        else "MISSING"
+    )
+
+
+encode_list_of_str_with_most_common = FunctionTransformer(
+    _encode_list_of_str_with_most_common, feature_names_out="one-to-one"
+)
+
+
+_lemmatizer = WordNetLemmatizer()
+
+
+def _tokenize(text):
+    return re.findall(r"\b\w\w+\b", text.casefold())
+
+
+def _lemmatize(texts):
+    return [
+        " ".join(_lemmatizer.lemmatize(word) for word in _tokenize(text))
+        for text in texts
+    ]
+
+
+lemmatize = FunctionTransformer(_lemmatize, feature_names_out="one-to-one")
 
 
 class MultiHotEncoder(BaseEstimator, TransformerMixin):

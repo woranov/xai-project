@@ -1,4 +1,5 @@
 from collections import defaultdict
+from collections.abc import Iterable
 from typing import Any
 
 import pandas as pd
@@ -21,6 +22,17 @@ def extract_label_from_uri(uri: str) -> str:
     _, _, label = label.rpartition("#")
 
     return label
+
+
+def try_fix_encoding(
+    s: str, to_try: Iterable[str] = ("cp1252", "latin-1", "utf-8")
+) -> str:
+    for encoding in to_try:
+        try:
+            return s.encode(encoding).decode("utf-8")
+        except (UnicodeEncodeError, UnicodeDecodeError):
+            continue
+    return s
 
 
 def graph_to_dataframe(graph: rdflib.Graph, subject_type: str | None = None):
@@ -57,7 +69,31 @@ def graph_to_dataframe(graph: rdflib.Graph, subject_type: str | None = None):
 
         data[s][p].append(o)
 
-    return pd.DataFrame.from_dict(data, orient="index").rename_axis("subject")
+    df = pd.DataFrame.from_dict(data, orient="index").rename_axis("subject")
+
+    is_str_list_cols = df.apply(
+        # need to skip nans and empty lists
+        lambda col: (
+            not col.dropna().empty
+            and isinstance(col.dropna().iloc[0], list)
+            and (
+                col.dropna()
+                .apply(lambda lst: any(isinstance(el, str) for el in lst))
+                .any()
+            )
+        )
+    )
+    str_list_cols = is_str_list_cols[is_str_list_cols].index.tolist()
+
+    # fix messed up encoding
+    df[str_list_cols] = df[str_list_cols].map(
+        lambda str_list: (
+            list(map(try_fix_encoding, str_list))
+            if isinstance(str_list, list)
+            else str_list
+        )
+    )
+    return df
 
 
 def flatten_columns(df: pd.DataFrame, columns: list[str]) -> pd.DataFrame:
