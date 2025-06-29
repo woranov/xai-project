@@ -40,9 +40,6 @@ select = [
     "I",
 ]
 
-[project.scripts]
-xai-project = "xai_project:main"
-
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
